@@ -1,0 +1,29 @@
+@if (expenses.length === 0) {
+  <p class="empty">No hay gastos registrados.</p>
+} @else {
+  <table class="expense-table">
+    <thead>
+      <tr>
+        <th>Fecha</th>
+        <th>Categoría</th>
+        <th>Descripción</th>
+        <th>Importe</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (expense of expenses; track expense.id) {
+        <tr>
+          <td>{{ expense.date }}</td>
+          <td><span class="badge">{{ expense.category }}</span></td>
+          <td>{{ expense.description }}</td>
+          <td class="amount">{{ expense.amount | number:'1.2-2' }} €</td>
+          <td class="actions">
+            <button class="edit" (click)="edited.emit(expense)">Editar</button>
+            <button class="delete" (click)="deleted.emit(expense.id)">Eliminar</button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}
