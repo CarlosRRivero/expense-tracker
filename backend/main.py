@@ -39,6 +39,23 @@ def list_expenses(
     return query.order_by(models.Expense.date.desc()).all()
 
 
+@app.get("/expenses/summary", response_model=schemas.Summary)
+def get_summary(db: Session = Depends(get_db)):
+    total = db.query(func.sum(models.Expense.amount)).scalar() or 0.0
+    by_category = (
+        db.query(models.Expense.category, func.sum(models.Expense.amount).label("total"))
+        .group_by(models.Expense.category)
+        .all()
+    )
+    return schemas.Summary(
+        total=round(total, 2),
+        by_category=[
+            schemas.CategorySummary(category=row.category, total=round(row.total, 2))
+            for row in by_category
+        ],
+    )
+
+
 @app.post("/expenses", response_model=schemas.ExpenseOut, status_code=201)
 def create_expense(expense: schemas.ExpenseCreate, db: Session = Depends(get_db)):
     db_expense = models.Expense(**expense.model_dump())
@@ -69,20 +86,3 @@ def delete_expense(expense_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Gasto no encontrado")
     db.delete(db_expense)
     db.commit()
-
-
-@app.get("/expenses/summary", response_model=schemas.Summary)
-def get_summary(db: Session = Depends(get_db)):
-    total = db.query(func.sum(models.Expense.amount)).scalar() or 0.0
-    by_category = (
-        db.query(models.Expense.category, func.sum(models.Expense.amount).label("total"))
-        .group_by(models.Expense.category)
-        .all()
-    )
-    return schemas.Summary(
-        total=round(total, 2),
-        by_category=[
-            schemas.CategorySummary(category=row.category, total=round(row.total, 2))
-            for row in by_category
-        ],
-    )
