@@ -1,5 +1,7 @@
+from __future__ import annotations
 from pydantic import BaseModel, field_validator
 from datetime import date
+from typing import Optional, List
 
 
 class ExpenseCreate(BaseModel):
@@ -24,14 +26,14 @@ class ExpenseCreate(BaseModel):
 
 
 class ExpenseUpdate(BaseModel):
-    amount: float | None = None
-    category: str | None = None
-    description: str | None = None
-    date: date | None = None
+    amount: Optional[float] = None
+    category: Optional[str] = None
+    description: Optional[str] = None
+    date: Optional[date] = None
 
     @field_validator("amount")
     @classmethod
-    def amount_must_be_positive(cls, v: float | None) -> float | None:
+    def amount_must_be_positive(cls, v: Optional[float]) -> Optional[float]:
         if v is not None and v <= 0:
             raise ValueError("El importe debe ser mayor que 0")
         return v
@@ -54,4 +56,4 @@ class CategorySummary(BaseModel):
 
 class Summary(BaseModel):
     total: float
-    by_category: list[CategorySummary]
+    by_category: List[CategorySummary]

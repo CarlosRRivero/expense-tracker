@@ -1,9 +1,10 @@
+from __future__ import annotations
 from fastapi import FastAPI, Depends, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 from datetime import date
-from typing import Optional
+from typing import List, Optional
 
 import models
 import schemas
@@ -21,7 +22,7 @@ app.add_middleware(
 )
 
 
-@app.get("/expenses", response_model=list[schemas.ExpenseOut])
+@app.get("/expenses", response_model=List[schemas.ExpenseOut])
 def list_expenses(
     category: Optional[str] = Query(None),
     date_from: Optional[date] = Query(None),
