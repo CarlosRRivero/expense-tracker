@@ -1,0 +1,37 @@
+<div class="layout">
+  <header>
+    <h1>Gestor de gastos</h1>
+  </header>
+
+  <main>
+    <aside class="sidebar">
+      <app-expense-form
+        [editingExpense]="editingExpense"
+        (saved)="onSaved()"
+      />
+
+      <app-summary [summary]="summary" />
+    </aside>
+
+    <section class="content">
+      <div class="filters">
+        <select [(ngModel)]="filters.category" name="filterCategory">
+          <option value="">Todas las categorías</option>
+          @for (cat of categories; track cat) {
+            <option [value]="cat">{{ cat }}</option>
+          }
+        </select>
+        <input type="date" [(ngModel)]="filters.date_from" name="dateFrom" placeholder="Desde" />
+        <input type="date" [(ngModel)]="filters.date_to" name="dateTo" placeholder="Hasta" />
+        <button (click)="applyFilters()">Filtrar</button>
+        <button class="secondary" (click)="clearFilters()">Limpiar</button>
+      </div>
+
+      <app-expense-list
+        [expenses]="expenses"
+        (deleted)="onDelete($event)"
+        (edited)="onEdit($event)"
+      />
+    </section>
+  </main>
+</div>
