@@ -1,0 +1,21 @@
+@if (summary) {
+  <div class="summary">
+    <div class="total">
+      <span class="label">Total gastado</span>
+      <span class="value">{{ summary.total | number:'1.2-2' }} €</span>
+    </div>
+    @if (summary.by_category.length > 0) {
+      <div class="breakdown">
+        <h3>Por categoría</h3>
+        <ul>
+          @for (item of summary.by_category; track item.category) {
+            <li>
+              <span class="cat">{{ item.category }}</span>
+              <span class="cat-total">{{ item.total | number:'1.2-2' }} €</span>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+  </div>
+}
